@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>ZAH တိထီအဟောနှင့်ယတြာ - အဆင့်မြင့်တွက်စက်</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            /* နောက်ခံ light gradient နှင့် အုပ်စုပုံစံ - စာလုံးထင်ရှားစေရန် */
+            background: linear-gradient(145deg, #e9e2d0 0%, #d6ccb5 100%);
+            font-family: 'Segoe UI', 'Pyidaungsu', 'Noto Sans Myanmar', system-ui, -apple-system, Tahoma, Geneva, Verdana, sans-serif;
+            padding: 1.5rem;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* အောက်ခံအကြည်ရောင် (semi-transparent glass effect) */
+        .container {
+            max-width: 680px;
+            width: 100%;
+            background: rgba(255, 252, 240, 0.92);
+            backdrop-filter: blur(4px);
+            border-radius: 2rem;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15), 0 4px 12px rgba(0, 0, 0, 0.05);
+            padding: 1.8rem 2rem;
+            border: 1px solid rgba(218, 165, 32, 0.3);
+            transition: all 0.2s;
+        }
+
+        h2 {
+            text-align: center;
+            font-weight: 700;
+            color: #6b4c1a;
+            font-size: 1.7rem;
+            letter-spacing: -0.3px;
+            margin-bottom: 0.5rem;
+            text-shadow: 1px 1px 0 rgba(255, 235, 190, 0.8);
+            border-left: 5px solid #DAA520;
+            padding-left: 1rem;
+            display: inline-block;
+            width: auto;
+            background: linear-gradient(135deg, #8B6508, #b8860b);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            text-shadow: none;
+        }
+        h2 + div { text-align: center; margin-bottom: 1rem; }
+        
+        .sub {
+            text-align: center;
+            font-size: 0.75rem;
+            color: #7e6a42;
+            margin-bottom: 1.8rem;
+            border-bottom: 1px solid #eeddbb;
+            display: inline-block;
+            width: 100%;
+        }
+
+        .input-title {
+            font-weight: 700;
+            margin: 1rem 0 0.4rem 0;
+            color: #5a3e1a;
+            background: #FDF3E0;
+            display: inline-block;
+            padding: 0.2rem 0.8rem;
+            border-radius: 30px;
+            font-size: 0.85rem;
+            letter-spacing: 0.5px;
+        }
+
+        .deg-min-row {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+        .input-field {
+            flex: 1;
+            min-width: 120px;
+        }
+        label {
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: #9b7b3c;
+            display: block;
+            margin-bottom: 0.2rem;
+            text-transform: uppercase;
+        }
+        input[type="number"] {
+            width: 100%;
+            padding: 0.8rem;
+            border: 1px solid #ecdcaa;
+            border-radius: 28px;
+            background: #fffef7;
+            font-size: 1rem;
+            font-weight: 500;
+            transition: 0.2s;
+            outline: none;
+            color: #2c2b26;
+            box-shadow: inset 0 1px 2px #0001;
+        }
+        input[type="number"]:focus {
+            border-color: #DAA520;
+            background: #ffffff;
+            box-shadow: 0 0 0 3px rgba(218, 165, 32, 0.2);
+        }
+
+        button {
+            width: 100%;
+            background: linear-gradient(95deg, #9b6e2c, #c4922b);
+            border: none;
+            padding: 0.9rem;
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: white;
+            border-radius: 40px;
+            cursor: pointer;
+            margin: 1rem 0 0.5rem;
+            transition: 0.2s;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            letter-spacing: 1px;
+        }
+        button:hover {
+            background: linear-gradient(95deg, #7b551f, #b47c1a);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 18px rgba(0,0,0,0.15);
+        }
+
+        /* Result panel */
+        .result-panel {
+            margin-top: 2rem;
+            background: rgba(255, 250, 235, 0.9);
+            border-radius: 28px;
+            padding: 1.2rem 1.5rem;
+            border: 1px solid #f7e5c2;
+            backdrop-filter: blur(2px);
+        }
+
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            padding: 0.6rem 0;
+            border-bottom: 1px dashed #e9dbba;
+            flex-wrap: wrap;
+        }
+        .label-text {
+            font-weight: 600;
+            color: #7d6236;
+            font-size: 0.85rem;
+        }
+        .value-text {
+            font-weight: 800;
+            color: #a5581c;
+            text-align: right;
+            font-size: 1rem;
+        }
+
+        .auspicious-badge {
+            display: inline-block;
+            padding: 0.2rem 0.7rem;
+            border-radius: 40px;
+            font-size: 0.75rem;
+            font-weight: bold;
+            background: #d9e6b3;
+            color: #2c5a1a;
+        }
+        .inauspicious-badge {
+            background: #f8d7da;
+            color: #b13b4b;
+        }
+        .yantra-badge {
+            background: #efdbc1;
+            color: #7a4819;
+            padding: 0.2rem 0.8rem;
+            border-radius: 30px;
+            font-family: monospace;
+            font-weight: bold;
+        }
+
+        .range-box {
+            background: #fbf3e3;
+            border-radius: 28px;
+            padding: 0.8rem;
+            margin: 0.8rem 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .progress-container {
+            background: #e8dcc8;
+            border-radius: 30px;
+            height: 12px;
+            width: 100%;
+            margin: 0.8rem 0;
+            overflow: hidden;
+        }
+        .progress-bar {
+            background: #dcb25c;
+            width: 0%;
+            height: 100%;
+            border-radius: 30px;
+        }
+        .horoscope-text {
+            background: #fff5e6;
+            margin-top: 1rem;
+            padding: 0.9rem;
+            border-radius: 24px;
+            font-size: 0.9rem;
+            color: #2e2a22;
+            border-left: 6px solid #d6a03e;
+            line-height: 1.45;
+            font-weight: 500;
+        }
+        .footer {
+            text-align: center;
+            font-size: 0.65rem;
+            margin-top: 1.8rem;
+            color: #b29057;
+            border-top: 1px solid #eedbaa;
+            padding-top: 1rem;
+        }
+        @media (max-width: 500px) {
+            .container { padding: 1.2rem; }
+            .result-item { flex-direction: column; align-items: flex-start; gap: 5px; }
+            .value-text { text-align: left; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>✨ ZAH တိထီ ဗေဒင်စနစ် ✨</h2>
+    <div class="sub">အကောင်း/အဆိုး ၊ ယတြာဂဏန်း ၊ အဟောအဝိသေသ</div>
+
+    <div>
+        <span class="input-title">🌙 လ၏ Longitude (လကြာင်း)</span>
+        <div class="deg-min-row">
+            <div class="input-field">
+                <label>ဒီဂရီ (0°–359°)</label>
+                <input type="number" id="moonDeg" min="0" max="359" value="145" step="any">
+            </div>
+            <div class="input-field">
+                <label>မိနစ် (0–59)</label>
+                <input type="number" id="moonMin" min="0" max="59" value="0">
+            </div>
+        </div>
+
+        <span class="input-title">☀️ နေ၏ Longitude (နေကြာင်း)</span>
+        <div class="deg-min-row">
+            <div class="input-field">
+                <label>ဒီဂရီ (0°–359°)</label>
+                <input type="number" id="sunDeg" min="0" max="359" value="40" step="any">
+            </div>
+            <div class="input-field">
+                <label>မိနစ် (0–59)</label>
+                <input type="number" id="sunMin" min="0" max="59" value="0">
+            </div>
+        </div>
+
+        <button onclick="calculateAdvancedTithi()">🔮 တိထီ + ယတြာ + အဟော တွက်မည် 🔮</button>
+    </div>
+
+    <div class="result-panel" id="resultPanel" style="display:none;">
+        <div class="result-item">
+            <span class="label-text">☯ နေနှင့်လ ကွာဟထောင့်</span>
+            <span class="value-text" id="diffDeg">-</span>
+        </div>
+        <div class="result-item">
+            <span class="label-text">📜 တိထီအမှတ် / လသွား</span>
+            <span class="value-text" id="tithiNum" style="font-size:1.2rem;">-</span>
+        </div>
+        <div class="result-item">
+            <span class="label-text">⭐ တိထီသဘော (အကောင်း/အဆိုး)</span>
+            <span class="value-text" id="goodBadBadge">-</span>
+        </div>
+        <div class="result-item">
+            <span class="label-text">🪷 ယတြာအထူး (ဂဏန်းသင်္ကေတ)</span>
+            <span class="value-text" id="yantraDisplay">-</span>
+        </div>
+        <div class="range-box">
+            <div><span class="range-label">စတင်ကွာဟ (°)</span><br><strong id="tithiStart">-</strong></div>
+            <div style="font-size:1.4rem;">→</div>
+            <div><span class="range-label">အဆုံးကွာဟ (°)</span><br><strong id="tithiEnd">-</strong></div>
+        </div>
+        <div class="result-item">
+            <span class="label-text">⏳ ပြီးစီးနှုန်း + နဒီကျန်</span>
+            <span class="value-text" id="tithiPercent">-</span>
+        </div>
+        <div class="progress-container"><div class="progress-bar" id="pBar"></div></div>
+        
+        <!-- ဟော + ယတြာအသုံးချ -->
+        <div class="horoscope-text" id="horoscopeAdviceBlock">
+            🌟 တိထီဟောအကျဉ်း ဤနေရာတွင် ဖော်ပြပါမည်
+        </div>
+        <div class="result-item" style="border-bottom:none; margin-top: 4px;">
+            <span class="label-text">📖 အသေးစိတ် တိထီအမည်</span>
+            <span class="value-text" id="tithiFullDetails">-</span>
+        </div>
+    </div>
+    <div class="footer">
+        © 2026 Zaw Aung Htut (Zah KP Panya) — မြန်မာ့ဗေဒင်အရ တိထီ၊ ယတြာ၊ အဟောစနစ်
+    </div>
+</div>
+
+<script>
+    // -------------------------------------------------------------
+    //  တိထီအုပ်စု (၁မှ ၁၅) အတွက် အကောင်း/အဆိုး၊ ယတြာဂဏန်း၊ ဟောသတ်မှတ်ချက်
+    //  ဗေဒင်ကျမ်းများအရ Nanda, Bhadra, Jaya, Purna = အကောင်း၊ Rikta = အဆိုး
+    // -------------------------------------------------------------
+    const tithiGroupDetails = {
+        1: { name: "နန္ဒာတိထီ", type: "ကောင်း", typeEn: "auspicious", yantra: "၁", 
+            advice: "✨ ပျော်ရွှင်ဖွယ်ရာ၊ အနုပညာ၊ မိသားစုအချိန်။ စိတ်ချမ်းသာ ကိုယ်ကျန်းမာ။ ယတြာ ၁ — အစပြုမှု အောင်မြင်စေ" },
+        2: { name: "ဘဒြာတိထီ", type: "ကောင်း", typeEn: "auspicious", yantra: "၂", 
+            advice: "💰 စီးပွားရေး၊ ရွှေငွေသိုလှောင်၊ လှူဖွယ်ကောင်း။ ယတြာ ၂ — နှစ်ဆတိုးခြင်း သဘော" },
+        3: { name: "ဇေယျာတိထီ", type: "ကောင်း", typeEn: "auspicious", yantra: "၃", 
+            advice: "🏆 အောင်မြင်ခြင်း၊ ပြိုင်ပွဲ၊ ဥပဒေရေး၊ ရန်သူအောင်။ ယတြာ ၃ — သုံးပါးသော ဗိုလ်မင်းအစွမ်း" },
+        4: { name: "ရိတ္တာတိထီ", type: "အဆိုး", typeEn: "inauspicious", yantra: "၄", 
+            advice: "⚠️ ရှောင်ကြဉ်ရန် — မင်္ဂလာ၊ ခရီးစတင်၊ အလှူကြီး။ ငြိမ်သက်နေခြင်း အကောင်းဆုံး။ ယတြာ ၄ — ကာကွယ်ရေးစွမ်းအား" },
+        5: { name: "ပုဏ္ဏတိထီ", type: "ကောင်း", typeEn: "auspicious", yantra: "၅", 
+            advice: "🌕 ပြည့်စုံခြင်း၊ ဘုရားဖူး၊ အိမ်ထောင်ရေး၊ ဓမ္မအလုပ်။ ယတြာ ၅ — ပဉ္စဒြပ်သန့်စင်ခြင်း" },
+        6: { name: "နန္ဒာတိထီ (ဒုတိယ)", type: "ကောင်း", typeEn: "auspicious", yantra: "၆", 
+            advice: "🎨 ဖန်တီးမှု၊ ဆရာဝန်ကုသ၊ အနုပညာ၊ မေတ္တာတရား။ ယတြာ ၆ — သံယောဇဉ်တည်ငြိမ်" },
+        7: { name: "ဘဒြာတိထီ (ဒုတိယ)", type: "ကောင်း", typeEn: "auspicious", yantra: "၇", 
+            advice: "🏡 မြေယာဝယ်ရန်၊ အိမ်ဆောက်၊ စိုက်ပျိုးရေး။ ယတြာ ၇ — သတ္တုစွမ်းအင်" },
+        8: { name: "ဇေယျာတိထီ (ဒုတိယ)", type: "ကောင်း", typeEn: "auspicious", yantra: "၈", 
+            advice: "✈️ ခရီးသွားလာ၊ စစ်ရေးရာ၊ အရေးကိစ္စ၊ တရားရုံး အောင်။ ယတြာ ၈ — အဆီးအတားဖြတ်ကျော်" },
+        9: { name: "ရိတ္တာတိထီ (ဒုတိယ)", type: "အဆိုး", typeEn: "inauspicious", yantra: "၉", 
+            advice: "🚫 သေဆုံးခြင်း၊ ရန်ငြိုး၊ ရောဂါဘယာ ရှောင်ရန်။ တရားထိုင်ခြင်း သင့်။ ယတြာ ၉ — အကာအကွယ်အမြင့်ဆုံး" },
+        10: { name: "ပုဏ္ဏတိထီ (ဒုတိယ)", type: "ကောင်း", typeEn: "auspicious", yantra: "၁၀ (၁+၀=၁ အနှစ်)", 
+            advice: "🎎 အိမ်ထောင်ပြုခြင်း၊ ပွဲလမ်းသဘင်၊ ဘုရားကြီးကိုးကွယ်။ ယတြာ ၁၀ — ဆယ်ဦးတန်ခိုး" },
+        11: { name: "နန္ဒာတိထီ (တတိယ)", type: "ကောင်း", typeEn: "auspicious", yantra: "၁၁ (၂ ဂုဏ်)", 
+            advice: "🍀 အလှူခံ၊ ပညာသင်ကြား၊ သုခရောက်။ ရည်မှန်းချက်အောင်မြင်။ ယတြာ ၁၁ — ကြည်လင်မှု" },
+        12: { name: "ဘဒြာတိထီ (တတိယ)", type: "ကောင်း", typeEn: "auspicious", yantra: "၁၂ (၃ ဂုဏ်)", 
+            advice: "💎 ရတနာသိုလှောင်၊ ကူးသန်းရောင်းဝယ်၊ ဥစ္စာပွား။ ယတြာ ၁၂ — ကုသိုလ်ဆယ်နှစ်ပါး" },
+        13: { name: "ဇေယျာတိထီ (တတိယ)", type: "ကောင်း", typeEn: "auspicious", yantra: "၁၃ (၄ ဂုဏ်)", 
+            advice: "⚡ အဖွဲ့အစည်းအောင်မြင်၊ စီမံကိန်း၊ နိုင်ငံရေး။ ယတြာ ၁၃ — အောင်လံတော်" },
+        14: { name: "ရိတ္တာတိထီ (တတိယ)", type: "အဆိုး", typeEn: "inauspicious", yantra: "၁၄ (၅ ဂုဏ်)", 
+            advice: "🌑 သင်္ချိုင်းသို့သွားခြင်း၊ သူခိုးရန်၊ ကံဆိုးမှုများ ရှောင်ပါ။ ယတြာ ၁၄ — ငြိမ်းအေးစေသောအင်း" },
+        15: { name: "ပုဏ္ဏတိထီ (တတိယ - လပြည့်/လကွယ်)", type: "ကောင်း", typeEn: "auspicious", yantra: "၁၅ (၆ ဂုဏ်)", 
+            advice: "🙏 လပြည့်/လကွယ် အထူး ကုသိုလ်ကြီး၊ သီလခံယူ၊ ဓမ္မစခန်း။ ယတြာ ၁၅ — ပရဆေးပြည့်စုံ" }
+    };
+
+    // အသေးစိတ်တွက်ချက်မှု
+    function calculateAdvancedTithi() {
+        // 1. လနှင့်နေ decimal degree
+        let mDeg = parseFloat(document.getElementById('moonDeg').value) || 0;
+        let mMin = parseFloat(document.getElementById('moonMin').value) || 0;
+        let moonTotal = mDeg + (mMin / 60);
+        let sDeg = parseFloat(document.getElementById('sunDeg').value) || 0;
+        let sMin = parseFloat(document.getElementById('sunMin').value) || 0;
+        let sunTotal = sDeg + (sMin / 60);
+
+        // 2. ကွာဟချက် (0-360)
+        let diffRaw = moonTotal - sunTotal;
+        if (diffRaw < 0) diffRaw += 360;
+        let diff = diffRaw % 360;  // 0 ≤ diff < 360
+
+        // 3. တိထီအတိမ်းအစောင်း ဖော်မြူလာ (1-30)
+        let tithiIndexFloat = diff / 12;    // 0 .. 30
+        let tithiNumber = Math.floor(tithiIndexFloat) + 1;
+        if (tithiNumber > 30) tithiNumber = 30;
+        if (diff === 0) tithiNumber = 30;   // လကွယ် သတ်မှတ်ချက်
+        
+        // ပိုမိုတိကျစွာ နယ်နိမိတ်ကိုင်တွယ်: diff = 12.0 ဆို 1st tithi အပြည့်
+        // သို့ရာတွင် floor +1 က diff=12 အဆုံးမှာ tithiNumber = 2 ဖြစ်တတ်သည်။
+        // ဗေဒင်စံအတိုင်း အတိအကျထောင့်ကုန်ဆုံးလျှင် နောက်တိထီတစ်ပိုင်းစတယ်ဆိုပေမယ့် ပိုမိုသဘာဝကျအောင် 
+        // သေးငယ်တဲ့ epsilon ထည့် အကယ်၍ diff သည် 12 ၏ ဆထက်အဆ အတိအကျဖြစ်နေလျှင် ချိန်ညှိပေး
+        let epsilon = 1e-6;
+        let remainder = diff % 12;
+        if (Math.abs(remainder) < epsilon && diff > 0 && diff < 360) {
+            // အကယ်၍ အတိအကျ 12,24 စသည်ဖြတ်သည့်အခါ မူရင်း tithiNumber ကိုပြင်ပါမည်
+            // သာဓက diff=12 ဆို tithiNumber 2 ဖြစ်နေတတ်တယ်၊ 1 သို့ပြန်ညှိ
+            let correctedTithi = diff / 12;
+            if (Math.abs(correctedTithi - Math.floor(correctedTithi)) < epsilon) {
+                tithiNumber = correctedTithi;
+                if (tithiNumber === 0) tithiNumber = 30;
+            }
+        }
+        if (tithiNumber < 1) tithiNumber = 1;
+        if (tithiNumber > 30) tithiNumber = 30;
+        
+        // 4. လဆန်း/လဆုတ် ပိုင်းခြား (1-15 ဆန်း, 16-30 ဆုတ်)
+        let isWaxing = tithiNumber <= 15;
+        let displayNum = isWaxing ? tithiNumber : tithiNumber - 15;
+        let moonPhase = isWaxing ? "လဆန်း" : "လဆုတ်";
+        
+        let specialNote = "";
+        if (tithiNumber === 15) specialNote = " (လပြည့်နေ့)";
+        if (tithiNumber === 30) specialNote = " (လကွယ်နေ့)";
+        
+        // 5. အုပ်စု index (1-15)
+        let groupIdx = tithiNumber <= 15 ? tithiNumber : tithiNumber - 15;
+        let group = tithiGroupDetails[groupIdx];
+        if (!group) {
+            // fallback
+            group = { name: "တိထီ", type: "ကောင်း", yantra: "၀", advice: "ကံကြမ္မာအညီ ဆောင်ရွက်ပါ" };
+        }
+        
+        // 6. တိထီ start / end deg (အတိအကျနယ်နိမိတ်)
+        let startDeg = (tithiNumber - 1) * 12;
+        let endDeg = tithiNumber * 12;
+        let degIntoTithi = diff - startDeg;
+        let percent = (degIntoTithi / 12) * 100;
+        percent = Math.min(100, Math.max(0, percent));
+        let nadiPassed = (degIntoTithi / 12) * 60;
+        nadiPassed = Math.min(60, Math.max(0, nadiPassed));
+        
+        // 7. အသေးစိတ်အမည်ပြရန်
+        let tithiFullName = `${group.name} (တိထီ ${moonPhase} ${displayNum} လုံး${specialNote}) · ${Math.floor(nadiPassed)} နဒီ ဖြတ်သန်း`;
+        
+        // 8. အကောင်း/အဆိုး badge စာသား HTML
+        let typeBadge = (group.type === "ကောင်း") 
+            ? '<span class="auspicious-badge">✨ အကောင်းတိထီ (မင်္ဂလာ) ✨</span>' 
+            : '<span class="inauspicious-badge">⚠️ အဆိုးတိထီ (ရှောင်ကြဉ်ရန်) ⚠️</span>';
+        
+        // 9. ယတြာ ဖော်ပြချက် (yantra ကိုအလှဆင်)
+        let yantraHtml = `<span class="yantra-badge">🪷 ယတြာအထူး : ${group.yantra}  (${getYantraDescription(group.yantra)}) 🪷</span>`;
+        
+        // 10. ဟောအကျယ်ဖော်ပြချက် + နောက်ထပ် အကြံပြု
+        let horoscopeMsg = `📿 "${group.advice}"   📿 တိထီသဘော — ${group.type}တိထီဖြစ်၍ ${group.type === "ကောင်း" ? "အသစ်အဆန်း၊ အရေးကိစ္စကြီးများ စတင်နိုင်သည်။" : "သတိပြုဆင်ခြင်ပါ၊ မင်္ဂလာအလုပ်များကို ရှောင်ကြဉ်ခြင်းအကောင်းဆုံး။"} ယတြာ ${group.yantra} ကို အာရုံပြု၍ ရွတ်ဆို/ဆင်ခြင်ပါ။`;
+        
+        // ----- UI အပ်ဒိတ် -----
+        let diffDegShow = diff.toFixed(4) + "° (" + Math.floor(diff) + "° " + Math.round((diff % 1)*60) + "')";
+        document.getElementById('diffDeg').innerHTML = diffDegShow;
+        document.getElementById('tithiNum').innerHTML = `${displayNum} လုံး (${moonPhase})${specialNote}`;
+        document.getElementById('goodBadBadge').innerHTML = typeBadge;
+        document.getElementById('yantraDisplay').innerHTML = yantraHtml;
+        document.getElementById('tithiStart').innerText = startDeg + "°";
+        document.getElementById('tithiEnd').innerText = endDeg + "°";
+        document.getElementById('tithiPercent').innerHTML = percent.toFixed(2) + "% (ပြီးနဒီ: " + nadiPassed.toFixed(1) + " / 60)";
+        document.getElementById('pBar').style.width = percent + "%";
+        document.getElementById('horoscopeAdviceBlock').innerHTML = `🌟 ဟောကြားချက် / ယတြာအညွှန်း 🌟<br>${horoscopeMsg}`;
+        document.getElementById('tithiFullDetails').innerText = tithiFullName;
+        
+        document.getElementById('resultPanel').style.display = 'block';
+    }
+    
+    function getYantraDescription(yantraStr) {
+        // ယတြာဂဏန်းတိုအနှစ်
+        const map = {
+            "၁": "စတင်ခြင်း", "၂": "နှစ်ဆတိုး", "၃": "အဆီးအတားဖြတ်", "၄": "အကာအကွယ်",
+            "၅": "ပဉ္စဓာတ်", "၆": "မေတ္တာ", "၇": "သတ္တိ", "၈": "အောင်နိုင်ခြင်း", "၉": "မြင့်မြတ်ခြင်း",
+            "၁၀ (၁+၀=၁ အနှစ်)": "အစွန်းရောက်", "၁၁ (၂ ဂုဏ်)": "ညီညွတ်မှု", "၁၂ (၃ ဂုဏ်)": "တရားစင်",
+            "၁၃ (၄ ဂုဏ်)": "ရှင်သန်မှု", "၁၄ (၅ ဂုဏ်)": "အသွင်ပြောင်း", "၁၅ (၆ ဂုဏ်)": "ပြည့်စုံအင်း"
+        };
+        return map[yantraStr] || "အင်အားရှင်";
+    }
+    
+    // စတင်ပြီးနောက် ဥပမာအနေဖြင့် default တွက်ပြရန်
+    window.addEventListener('DOMContentLoaded', () => {
+        calculateAdvancedTithi();
+    });
+</script>
+
+</body>
+</html>
